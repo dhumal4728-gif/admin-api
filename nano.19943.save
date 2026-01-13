@@ -1,0 +1,5 @@
+# /etc/rancher/k3s/registries.yaml
+mirrors:
+  "192.168.56.101:5000":
+    endpoint:
+      - "http://192.168.56.101:5000"

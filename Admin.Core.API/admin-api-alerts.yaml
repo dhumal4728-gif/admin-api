@@ -1,0 +1,54 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: admin-api-resource-alerts
+  namespace: monitoring
+spec:
+  groups:
+  - name: admin-api.resources
+    rules:
+
+    # 🔴 HIGH CPU USAGE
+    - alert: AdminAPIHighCPU
+      expr: |
+        sum by (pod) (
+          rate(container_cpu_usage_seconds_total{
+            namespace="admin-app",
+            pod=~"admin-core-api.*",
+            container!="",
+            image!=""
+          }[2m])
+        ) > 0.8
+      for: 2m
+      labels:
+        severity: warning
+      annotations:
+        summary: "High CPU usage on Admin API pod"
+        description: "Pod {{ $labels.pod }} CPU usage is above 80% for 2 minutes"
+
+    # 🔴 HIGH MEMORY USAGE
+    - alert: AdminAPIHighMemory
+      expr: |
+        (
+          container_memory_working_set_bytes{
+            namespace="admin-app",
+            pod=~"admin-core-api.*",
+            container!="",
+            image!=""
+          }
+        )
+        /
+        (
+          container_spec_memory_limit_bytes{
+            namespace="admin-app",
+            pod=~"admin-core-api.*",
+            container!="",
+            image!=""
+          }
+        ) > 0.8
+      for: 2m
+      labels:
+        severity: warning
+      annotations:
+        summary: "High memory usage on Admin API pod"
+        description: "Pod {{ $labels.pod }} memory usage is above 80% for 2 minutes"
